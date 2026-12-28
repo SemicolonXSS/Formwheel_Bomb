@@ -19,6 +19,39 @@
 <meta name="description" content="폭탄을 넘기며 제한 시간 안에 살아남는 멀티 게임.">
 <link rel="canonical" href="https://semicolonxss.github.io/Formwheel_Bomb/">
 <meta property="og:url" content="https://semicolonxss.github.io/Formwheel_Bomb/">
+<style id="fw-arcade-polish-20261228">
+/* Default arcade design only. Equipped Formwheel themes, app state and game rules are unchanged. */
+body:not([data-fw-global-theme]){--arc-bg:#15191e;--arc-panel:#252b33;--arc-inset:#303844;--arc-line:#52606d;--arc-text:#f8f9fb;--arc-muted:#bfc9d5;--arc-accent:#ffac63;--arc-action-text:#28190b;--arc-soft:#39261c;--arc-danger:#ff6f58;background-color:var(--arc-bg);background-image:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--arc-accent) 12%,transparent),transparent 42%),radial-gradient(ellipse at 95% 7%,color-mix(in srgb,var(--arc-accent) 8%,transparent),transparent 32%);color:var(--arc-text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",system-ui,sans-serif;font-kerning:normal}
+body:not([data-fw-global-theme]) :is(.card,.panel,.menu-card,.mode-card){min-width:0;border:1px solid var(--arc-line);border-radius:20px;background-color:var(--arc-panel);color:var(--arc-text);box-shadow:0 12px 34px #00000016}
+body:not([data-fw-global-theme]) :is(h1,h2,h3){letter-spacing:-.04em;line-height:1.22;overflow-wrap:anywhere}
+body:not([data-fw-global-theme]) :is(.logo,.home,.fw-footer){color:var(--arc-muted)}
+body:not([data-fw-global-theme]) :is(.home,.secondary,.smallBtn,.settingsOpen,.mode-option){background:var(--arc-inset);color:var(--arc-text);border:1px solid var(--arc-line)}
+body:not([data-fw-global-theme]) :is(.primary,button.btn.primary){background:var(--arc-accent);color:var(--arc-action-text);border:1px solid transparent;font-weight:850}
+body:not([data-fw-global-theme]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background:var(--arc-panel);color:var(--arc-text);border-color:var(--arc-line);min-width:0;max-width:100%}
+body:not([data-fw-global-theme]) :is(input,textarea)::placeholder{color:var(--arc-muted);opacity:.85}
+body:not([data-fw-global-theme]) :is(button,a,input,select,textarea):focus-visible{outline:3px solid var(--arc-accent);outline-offset:3px}
+body:not([data-fw-global-theme]) :is(button,select,input){font-variant-numeric:tabular-nums}
+body:not([data-fw-global-theme]) :is(.fw-footer){border-color:var(--arc-line)}
+body:not([data-fw-global-theme]) #seran-kit{color:#263145}
+body:not([data-fw-global-theme]) #seran-kit button{color:#263145}
+
+body:not([data-fw-global-theme]) .app{width:min(500px,100%)}
+body:not([data-fw-global-theme]) .logo{color:var(--arc-text);letter-spacing:-.055em;font-weight:950}
+body:not([data-fw-global-theme]) :is(#lobby,#game,.result){background:linear-gradient(160deg,#303640,#1c2229);border:1px solid #596470;border-top:4px solid var(--arc-accent);box-shadow:0 20px 44px #080b10a6}
+body:not([data-fw-global-theme]) :is(.info,.small,.roomcode,.roomcode b,.players li .tag){color:var(--arc-muted)}
+body:not([data-fw-global-theme]) :is(.roomcode,.players li,.rank li){background:#1c242c;border-color:#4d5c69}
+body:not([data-fw-global-theme]) .roomcode b{color:var(--arc-accent);font-variant-numeric:tabular-nums}
+body:not([data-fw-global-theme]) .players li.holder{background:#512d25;box-shadow:inset 0 0 0 2px #ff795d}
+body:not([data-fw-global-theme]) .rank li:first-child{background:#493622;color:#ffe5ae}
+body:not([data-fw-global-theme]) .stage{background:radial-gradient(circle,#ff92322a,transparent 64%),linear-gradient(135deg,#171d24,#202833);border-radius:20px;border:1px solid #50606f;margin-top:10px}
+body:not([data-fw-global-theme]) .status.mine{color:#ff987e}
+body:not([data-fw-global-theme]) #passBtn:not(:disabled){background:#ff8657;color:#2c1208;box-shadow:0 4px 20px #ff704d55}
+body:not([data-fw-global-theme]) .result .trophy{filter:drop-shadow(0 0 14px #ffab5770)}
+
+@media(max-width:600px){body:not([data-fw-global-theme]) :is(.card,.panel,.menu-card,.mode-card){border-radius:16px}body:not([data-fw-global-theme]) :is(.hero h1,.intro h1){overflow-wrap:anywhere}body:not([data-fw-global-theme]) :is(.row,.actions,.toolbar){min-width:0}body:not([data-fw-global-theme]) :is(.roomcode,.room-code,.roomCode){letter-spacing:clamp(2px,1vw,5px)}}
+@media(prefers-reduced-motion:reduce){body:not([data-fw-global-theme]) :is(.mode-card,.menu-card,.upgrade){transition:none}body:not([data-fw-global-theme]) :is(.mode-card,.menu-card,.upgrade):hover{transform:none}}
+body:not([data-fw-global-theme]) .wait{color:#dde5f0}
+</style>
 </head>
 <body><details style="max-width:520px;margin:12px auto;padding:12px 16px;border:1px solid currentColor;border-radius:12px;opacity:.9"><summary style="cursor:pointer;font-weight:700">❔ 처음이신가요? 플레이 방법</summary><p style="line-height:1.65">방을 만들거나 코드로 참가하세요. 자신의 차례에 폭탄을 다른 플레이어에게 넘기세요.</p><p style="font-size:.9em">도움말은 버튼을 눌렀을 때만 열립니다.</p></details>
 <div class="app">
