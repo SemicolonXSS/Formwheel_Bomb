@@ -52,22 +52,30 @@ body:not([data-fw-global-theme]) .result .trophy{filter:drop-shadow(0 0 14px #ff
 @media(prefers-reduced-motion:reduce){body:not([data-fw-global-theme]) :is(.mode-card,.menu-card,.upgrade){transition:none}body:not([data-fw-global-theme]) :is(.mode-card,.menu-card,.upgrade):hover{transform:none}}
 body:not([data-fw-global-theme]) .wait{color:#dde5f0}
 </style>
+<style id="fw-grid-hierarchy-20261229">
+
+body:not([data-fw-global-theme]) .app{width:min(760px,100%);margin:12px auto 0}.app>.logo{margin:0 auto 14px}.bomb-brief{min-width:0;text-align:left}.bomb-kicker{font-size:10px;font-weight:850;letter-spacing:.17em;color:var(--arc-accent,#ffac63)}.bomb-emblem{display:grid;place-items:center;width:66px;height:66px;font-size:39px;margin:8px 0;background:var(--arc-soft,#39261c);border:1px solid var(--arc-line,#52606d);border-radius:16px;box-shadow:0 0 20px #ffac6322}.bomb-brief h2{font-size:clamp(27px,5vw,36px);margin:10px 0 3px}.bomb-brief p{line-height:1.5}.bomb-chips{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:750}.bomb-chips span{padding:5px 9px;border-radius:8px;border:1px solid var(--arc-line,#52606d)}.bomb-connect{border:1px solid var(--arc-line,#52606d);background:var(--arc-bg,#15191e);border-radius:14px;padding:14px;text-align:left;min-width:0}.bomb-connect h3{font-size:17px;margin:0 0 9px}.bomb-label{display:block;text-align:left;font-size:12px;color:var(--arc-muted,#bfc9d5);font-weight:750;margin:8px 0 0}.bomb-connect input{margin:4px 0}.bomb-connect button{min-height:48px;padding:9px 12px}.bomb-connect #joinBtn{flex:0 0 74px;margin:4px 0;color:var(--arc-text,#f8f9fb);background:var(--arc-inset,#303844);border:1px solid var(--arc-line,#52606d)}.bomb-rules{border-top:1px solid var(--arc-line,#52606d);text-align:left;margin:4px 0 0;padding-top:12px}
+body:not([data-fw-global-theme]) #game{max-width:590px;margin:0 auto}.stage{height:clamp(120px,25vh,190px)}#status{padding:9px;border:1px solid var(--arc-line,#52606d);border-radius:12px}#passBtn{min-height:54px}
+@media(min-width:640px){#lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:center;text-align:left;padding:22px}.bomb-rules{grid-column:1/-1}}
+@media(max-width:639px){#lobby{display:grid;gap:10px;padding:12px}.bomb-brief{display:grid;grid-template-columns:52px 1fr;gap:2px 10px;align-items:center}.bomb-emblem{width:52px;height:52px;font-size:32px;grid-column:1;grid-row:1/4;margin:0}.bomb-kicker,.bomb-brief h2,.bomb-brief p{grid-column:2;margin:0}.bomb-brief h2{font-size:26px}.bomb-brief p{font-size:11px}.bomb-chips{grid-column:1/-1}.bomb-connect{padding:10px}}
+body[data-fw-global-theme] :is(.bomb-connect,.bomb-emblem){background:transparent;border-color:currentColor}
+
+</style>
 </head>
 <body><details style="max-width:520px;margin:12px auto;padding:12px 16px;border:1px solid currentColor;border-radius:12px;opacity:.9"><summary style="cursor:pointer;font-weight:700">❔ 처음이신가요? 플레이 방법</summary><p style="line-height:1.65">방을 만들거나 코드로 참가하세요. 자신의 차례에 폭탄을 다른 플레이어에게 넘기세요.</p><p style="font-size:.9em">도움말은 버튼을 눌렀을 때만 열립니다.</p></details>
 <div class="app">
   <a class="logo fw-hub-logo" href="https://semicolonxss.github.io/Formwheel/" aria-label="FormWheel 메인으로 이동"><span class="fw-hub-form">Form</span><span class="fw-hub-icon" aria-hidden="true"></span><span class="fw-hub-wheel">Wheel</span></a>
 
   <div id="lobby" class="card">
-    <h2>폭탄 돌리기</h2>
-    <p class="small">방을 만들고 친구에게 방 코드를 알려주세요.</p>
+    <div class="bomb-brief"><div class="bomb-kicker">FORMWHEEL · PARTY GAME</div><div class="bomb-emblem" aria-hidden="true">💣</div><h2>폭탄 돌리기</h2><p class="small">방을 만들고 친구에게 방 코드를 알려주세요.</p><div class="bomb-chips"><span>10–30초</span><span>실시간 멀티</span></div></div><div class="bomb-connect"><h3>대결 참가</h3><label for="name" class="bomb-label">닉네임</label>
     <input id="name" maxlength="16" placeholder="닉네임" autocomplete="off">
     
 <button id="createBtn" class="primary">방 만들기</button>
-    <div class="row">
+    <label for="roomInput" class="bomb-label">또는 친구 방 코드</label><div class="row">
       <input id="roomInput" maxlength="6" placeholder="방 코드" autocomplete="off" autocapitalize="characters">
       <button id="joinBtn">참가</button>
     </div>
-    <div class="info">폭탄 제한시간은 매 판 랜덤으로 <b>10~30초</b>입니다.<br>폭탄을 넘겨도 남은 시간은 그대로 이어집니다.<br>시간이 몇 초 남았는지는 보이지 않아요!</div>
+    </div><div class="info bomb-rules">폭탄 제한시간은 매 판 랜덤으로 <b>10~30초</b>입니다.<br>폭탄을 넘겨도 남은 시간은 그대로 이어집니다.<br>시간이 몇 초 남았는지는 보이지 않아요!</div>
   </div>
 
   <div id="game" class="card hidden">
