@@ -44,6 +44,7 @@ let exploding = false;
 let passing = false;
 let offset = 0;           // 서버 시간 보정값 (기기 시계 차이 제거)
 let toastTimer = null;
+let leavingRoom = "";
 
 const $ = id => document.getElementById(id);
 const now = () => Date.now() + offset;
@@ -98,7 +99,7 @@ function getName(){
 }
 
 /* ---------- 방 만들기 / 참가 ---------- */
-async function createRoom(){
+async function createRoom({group=false}={}){
   const name = getName();
   if(!name) return;
   $("createBtn").disabled = true;
@@ -122,13 +123,14 @@ async function createRoom(){
     listenRoom();
   }catch(e){
     console.error(e);
+    if(group)throw e;
     alert("방 만들기에 실패했습니다.\nFirebase Realtime Database 규칙과 설정을 확인해주세요.");
   }finally{
     $("createBtn").disabled = false;
   }
 }
 
-async function joinRoom(codeArg){
+async function joinRoom(codeArg,{group=false}={}){
   const name = codeArg ? (store.get("bombName") || "플레이어") : getName();
   if(!name) return;
 
@@ -143,7 +145,7 @@ async function joinRoom(codeArg){
     await authenticate();
     if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code))throw Error("6자리 방 코드를 입력해 주세요.");
     const target=ref(db,ROOT+code),current=(await get(target)).val();
-    if(!current){if(codeArg)store.del("bombRoom");else alert("방을 찾을 수 없습니다.");return;}
+    if(!current){if(codeArg)store.del("bombRoom");if(group)throw Error("방을 찾을 수 없습니다.");if(!codeArg)alert("방을 찾을 수 없습니다.");return;}
     if(!current.players?.[myId]){
       if(current.status!=="waiting"||Object.keys(current.players||{}).length>=MAX_PLAYERS)throw Error("이미 시작했거나 방이 가득 찼습니다.");
       await update(target,{["players/"+myId]:{id:myId,name,alive:true,joinedAt:now()},["presence/"+myId]:true});
@@ -154,6 +156,7 @@ async function joinRoom(codeArg){
     listenRoom();
   }catch(e){
     console.error(e);
+    if(group)throw e;
     alert("방 참가에 실패했습니다.\nFirebase Realtime Database 규칙과 설정을 확인해주세요.");
   }finally{
     $("joinBtn").disabled = false;
@@ -169,10 +172,12 @@ function enterGame(){
 }
 
 async function armPresence(code){
-  if(!code||!myId)return;
+  if(!code||!myId||leavingRoom===code)return;
   const target=ref(db,ROOT+code+"/presence/"+myId);
-  await onDisconnect(target).set(false);
-  if(roomId===code)await set(target,true);
+  const pending=onDisconnect(target);
+  await pending.set(false);
+  if(roomId!==code||leavingRoom===code){await pending.cancel().catch(()=>{});return;}
+  await set(target,true);
 }
 onValue(ref(db,".info/connected"),snap=>{
   if(snap.val()&&roomId)armPresence(roomId).catch(console.warn);
@@ -180,9 +185,11 @@ onValue(ref(db,".info/connected"),snap=>{
 function listenRoom(){
   if(unsubscribe)unsubscribe();
   lastSeq=null;
+  lastState=null;
   const code=roomId;
   armPresence(code).catch(()=>toast("연결 종료 감지 설정 실패"));
   unsubscribe=onValue(ref(db,ROOT+code),snap=>{
+    if(roomId!==code||leavingRoom===code)return;
     const data=snap.val();
     if(!data?.players?.[myId]){
       store.del("bombRoom");
@@ -203,8 +210,10 @@ function listenRoom(){
 }
 
 /* ---------- 나가기 ---------- */
-async function leaveRoom(){
+async function leaveRoom({reload=true}={}){
   const code = roomId;
+  if(leavingRoom){if(!reload)throw Error("이미 방을 나가는 중입니다.");return;}
+  leavingRoom=code;
   try{
     if(code){
       const target=ref(db,ROOT+code),current=(await get(target)).val();
@@ -224,11 +233,18 @@ async function leaveRoom(){
       }
       await onDisconnect(ref(db,ROOT+code+"/presence/"+myId)).cancel().catch(()=>{});
     }
-  }catch(e){toast("퇴장 실패: "+e.message);return;}
+  }catch(e){leavingRoom="";toast("퇴장 실패: "+e.message);if(!reload)throw e;return;}
   store.del("bombRoom");
   unsubscribe?.();
-
-  location.reload();
+  unsubscribe=null;
+  if(reload){location.reload();return;}
+  roomId="";lastState=null;lastSeq=null;leavingRoom="";
+  $("roomCode").textContent="";
+  $("resultOverlay").classList.add("hidden");
+  $("game").classList.add("hidden");
+  $("lobby").classList.remove("hidden");
+  $("roomInput").value="";
+  $("players").innerHTML="";
 }
 
 /* ---------- 게임 시작 ---------- */
@@ -578,4 +594,41 @@ $("roomCodeBox").addEventListener("click", async () => {
 // 새로고침해도 방으로 자동 복귀
 $("name").value = store.get("bombName") || store.lget("bombName") || "";
 const savedRoom = store.get("bombRoom");
-if(savedRoom) joinRoom(savedRoom);
+const groupLaunch = new URLSearchParams(location.search).has("fwGroupGuest");
+let restorationComplete=!savedRoom,restorationFailed=false;
+if(savedRoom){
+  joinRoom(savedRoom,{group:groupLaunch})
+    .catch(e=>{console.warn("Bomb room restoration:",e);restorationFailed=groupLaunch&&!!store.get("bombRoom");})
+    .finally(()=>{restorationComplete=true;});
+}
+
+// FORM GROUP calls the same native create/join/leave functions as manual entry.
+// Confirm the room via its Firebase membership snapshot, not merely its code field.
+function groupActiveCode(){
+  return roomId && lastState?.players?.[myId] && !leavingRoom ? roomId : "";
+}
+function prepareGroupName(){
+  if(!$("name").value.trim())$("name").value="그룹 플레이어";
+}
+if(groupLaunch){
+  window.FormwheelBombGroup=Object.freeze({
+    ready:()=>restorationComplete&&(!restorationFailed||!!groupActiveCode())&&(!roomId||!!groupActiveCode())&&!leavingRoom,
+    activeCode:groupActiveCode,
+    createRoom:async()=>{
+      if(roomId)throw Error("기존 게임방에서 먼저 나가 주세요.");
+      prepareGroupName();
+      await createRoom({group:true});
+    },
+    joinRoom:async code=>{
+      if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code||""))throw Error("6자리 방 코드를 입력해 주세요.");
+      if(groupActiveCode()===code)return;
+      if(roomId)throw Error("기존 게임방에서 먼저 나가 주세요.");
+      prepareGroupName();
+      $("roomInput").value=code;
+      await joinRoom(undefined,{group:true});
+    },
+    leaveRoom:()=>leaveRoom({reload:false})
+  });
+  void import("https://semicolonxss.github.io/Formwheel/shared/group-beta.js?v=20261230-group07")
+    .catch(e=>console.warn("Bomb FORM GROUP:",e));
+}
